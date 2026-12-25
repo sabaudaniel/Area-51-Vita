@@ -1,0 +1,25 @@
+# Build output
+build/
+*.o
+*.obj
+*.elf
+*.velf
+*.self
+*.vpk
+__pycache__/
+
+# Your own game files: never commit these
+*.iso
+*.dfs
+*.DFS
+*.000
+*.001
+*.bik
+*.mp4
+data/
+MOVIES_original/
+
+# Editors and local settings
+.vscode/
+.idea/
+*.user

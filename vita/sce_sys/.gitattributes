@@ -1,0 +1,2 @@
+# Keep the tested template byte for byte (no line ending conversion).
+livearea/contents/template.xml -text
