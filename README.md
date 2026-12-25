@@ -40,11 +40,8 @@ You are Ethan Cole, a HAZMAT specialist sent into Area 51 when a viral outbreak 
 waits below involves the Greys, the Illuminati and a certain Moon landing.
 
 - The voice cast features **David Duchovny**, **Powers Boothe** and **Marilyn Manson**.
-- The **United States Air Force** later sponsored a
-  [free release of the PC version](https://techraptor.net/gaming/news/2005-area-51-game-restored-for-modern-pcs).
+- The **United States Air Force** later sponsored a free release of the PC version.
   The real Area 51 is an Air Force facility. Make of that what you will. 👀
-
-> **For the Vita community:** there is an easter egg hidden in this release.
 
 ## Controls
 
