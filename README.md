@@ -7,7 +7,7 @@
 # Area 51 Vita
 
 <p align="center">
-  <img src="assets/screenshot1.png" alt="Area 51 Vita gameplay: a mutant attacks in Hangar 06" width="800">
+  <img src="assets/screenshot1.png" alt="Area 51 Vita gameplay: a mutant attacks in Hangar 06" width="640">
 </p>
 
 Native PS Vita port of **Area 51** (Midway, 2005), based on the
