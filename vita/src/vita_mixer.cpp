@@ -8,6 +8,7 @@
 // The part above VITA_MIXER_TEST is plain C++, tested on the PC with the game's own files.
 
 #include "vita_mixer.hpp"
+#include "vita_limiter.hpp"
 #include <stdint.h>
 #include <string.h>
 #if defined(__ARM_NEON)
@@ -58,8 +59,7 @@ static voice_state   s_state  [VITA_MIX_VOICES];
 static int           s_mixing = -1;     // the voice the mixer reads now
 static int           s_fade_left, s_fade_right;     // what stopped voices left, dying away
 static int           s_heard;           // voices in the last mix
-static float         s_gain = 1.0f;     // the limiter's now
-static float         s_quietest = 1.0f; // and its lowest in the last mix
+static float         s_quietest = 1.0f; // the limiter's lowest gain in the last mix
 static int           s_dry;             // streams in the last mix that had to wait for the card
 
 static const int16_t s_step[89] = {
@@ -425,56 +425,17 @@ static void leave_fade( voice_state& S )
     S.last_left = S.last_right = 0;
 }
 
-// Limiter: many sounds at once add up to more than 16 bits hold. It turns the whole mix down
-// just in time and slowly up again, instead of cutting the peaks off (harsh). It works in
-// pieces of 64 samples and is one piece (1.3 ms) behind the mix: the gain runs in a straight
-// line over a piece, and both ends are low enough for that piece's peak, so nothing clips.
-enum { PIECE = 64, PIECES = VITA_MIX_GRAIN / PIECE };
-static const float LOUDEST = 32000.0f;
-static const float RISE    = 0.009f;    // of the way back per piece: about 0.15 s
-
-static float allowed( const int32_t* s )
-{
-    int peak = 0;
-    for( int i = 0; i < PIECE * 2; i++ )
-    {
-        const int a = s[i] < 0 ? -s[i] : s[i];
-        if( a > peak ) peak = a;
-    }
-    return peak > (int)LOUDEST ? LOUDEST / (float)peak : 1.0f;
-}
+// Many sounds at once add up to more than 16 bits hold: the limiter turns the whole mix down
+// for a while instead of cutting the peaks off (harsh).
+static vita_limiter s_limiter;
 
 static void limit( const int32_t* acc, int16_t* out )
 {
-    static int32_t held[PIECE * 2];     // the piece not yet output
-    static float   held_allowed = 1.0f;
-    float lowest = 1.0f;
-    for( int k = 0; k < PIECES; k++, acc += PIECE * 2, out += PIECE * 2 )
-    {
-        const float next = allowed( acc );
-        float to = s_gain + (1.0f - s_gain) * RISE;
-        if( to > 0.9999f )       to = 1.0f;
-        if( to > held_allowed )  to = held_allowed;
-        if( to > next )          to = next;
-        if( s_gain == 1.0f && to == 1.0f )
-            for( int i = 0; i < PIECE * 2; i++ )
-                out[i] = (int16_t)held[i];
-        else
-        {
-            const float d = (to - s_gain) / PIECE;
-            float g = s_gain;
-            for( int i = 0; i < PIECE; i++, g += d )
-            {
-                out[i * 2 + 0] = (int16_t)( (float)held[i * 2 + 0] * g );
-                out[i * 2 + 1] = (int16_t)( (float)held[i * 2 + 1] * g );
-            }
-        }
-        s_gain = to;
-        if( to < lowest ) lowest = to;
-        held_allowed = next;
-        memcpy( held, acc, sizeof(held) );
-    }
-    s_quietest = lowest;
+    if( s_limiter.Wanted == 0.0f )
+        s_limiter.Init( 1.0f );
+    s_limiter.Lowest = 1.0f;
+    s_limiter.Apply( out, acc, VITA_MIX_GRAIN, 2 );
+    s_quietest = s_limiter.Lowest;
 }
 
 static void mix_voices( int32_t* acc )
@@ -535,10 +496,46 @@ static void mix_voices( int32_t* acc )
     s_heard      = heard;
 }
 
+// The game is mixed for a TV: on the Vita's small speakers it is too quiet, and most of its
+// low sound cannot be heard at all. For them the mix is made louder, without the bass below
+// about 150 Hz, which would only make the limiter turn the rest down. Headphones and a TV
+// get the original mix. config.ini GameGain: percent, 100 leaves the sound as it is.
+static float s_boost    = 1.5f;
+static int   s_speakers = 1;            // written by vita_mixer_speakers
+
+static void boost( int32_t* acc )
+{
+    // High pass at 150 Hz and 48 kHz, 2nd order (Butterworth; RBJ audio EQ cookbook)
+    static const float B = 0.9862119f, A1 = -1.9722337f, A2 = 0.9726140f;
+    static float z1[2], z2[2];
+    static float amount = 0.0f;         // 0 the original mix, 1 the one for the speakers
+    if( s_boost == 1.0f )
+        return;
+    const float to = get( s_speakers ) ? 1.0f : 0.0f;
+    const float d  = (to - amount) / VITA_MIX_GRAIN;    // no click when headphones go in or out
+    for( int c = 0; c < 2; c++ )
+    {
+        float a = amount, y1 = z1[c], y2 = z2[c];
+        int32_t* s = acc + c;
+        for( int i = 0; i < VITA_MIX_GRAIN; i++, s += 2, a += d )
+        {
+            const float x = (float)*s;
+            const float y = B * x + y1;
+            y1 = -2.0f * B * x - A1 * y + y2;
+            y2 = B * x - A2 * y;
+            *s = (int32_t)( x + a * (y * s_boost - x) );
+        }
+        z1[c] = (y1 > -0.01f && y1 < 0.01f) ? 0.0f : y1;    // silence ends at 0
+        z2[c] = (y2 > -0.01f && y2 < 0.01f) ? 0.0f : y2;
+    }
+    amount = to;
+}
+
 static void mix( int16_t* out )
 {
     static int32_t acc[VITA_MIX_GRAIN * 2];
     mix_voices( acc );
+    boost( acc );
     limit( acc, out );
 }
 
@@ -688,6 +685,7 @@ void vita_mixer_gain( int voice, float left, float right )
 }
 
 void vita_mixer_rate ( int voice, int rate )    { put( s_control[voice].step, to_step( rate ) ); }
+void vita_mixer_speakers( bool on )             { put( s_speakers, on ? 1 : 0 ); }
 void vita_mixer_pause( int voice, bool paused ) { put( s_control[voice].paused, paused ? 1 : 0 ); }
 bool vita_mixer_finished( int voice, unsigned play )
 {
@@ -822,6 +820,11 @@ bool vita_mixer_start( void )
     if( s_tried )
         return s_port >= 0;
     s_tried = true;
+
+    int percent = vita_config_Int( "GameGain", 150 );
+    percent = percent < 100 ? 100 : percent > 800 ? 800 : percent;
+    s_boost = percent / 100.0f;
+    vita_log( VB_INFO, "mixer: GameGain = %d%% on the Vita's speakers", percent );
 
     const int port = sceAudioOutOpenPort( SCE_AUDIO_OUT_PORT_TYPE_MAIN, VITA_MIX_GRAIN, VITA_MIX_RATE, SCE_AUDIO_OUT_MODE_STEREO );
     if( port < 0 )

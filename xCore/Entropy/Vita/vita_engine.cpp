@@ -354,8 +354,8 @@ s32 vita_config_Int( const char* pKey, s32 Default )
 {
     static const char* const s_pPlayerKeys[] =
     {
-        "FPSCap", "AimHold", "RemasteredControls",      // Port Settings
-        "DetailFade", "PointLightPixel", "SpriteLowRes", "Shadows", "MovieGain",
+        "FPSCap", "AimHold", "RemasteredControls", "ControllerDeadzoneLeft", "ControllerDeadzoneRight",  // Port Settings
+        "DetailFade", "PointLightPixel", "SpriteLowRes", "Shadows", "MovieGain", "GameGain",
     };
     for( u32 i = 0; i < sizeof(s_pPlayerKeys) / sizeof(s_pPlayerKeys[0]); i++ )
         if( !x_strcmp( pKey, s_pPlayerKeys[i] ) )

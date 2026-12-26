@@ -11,7 +11,7 @@
 //  frees it. Both first wait until the GPU has finished the frames that read it.
 //==============================================================================
 #include "MoviePlayer.hpp"
-#include "movie_gain_vita.hpp"
+#include "vita_limiter.hpp"
 #include "vita_gxm.hpp"
 #include "vita_queue.hpp"
 #include "vita_log.hpp"
@@ -45,7 +45,7 @@ static s32                  s_Stuck;
 static SceUID               s_SoundThread = -1;
 static volatile int         s_bStopSound;
 static volatile int         s_SoundVolume = SCE_AUDIO_OUT_MAX_VOL;
-static movie_gain           s_Gain;                 // the sound thread's, read by Stop after its end
+static vita_limiter         s_Gain;                 // the sound thread's, read by Stop after its end
 static s16                  s_Sound[2][MAX_SAMPLES * 2] __attribute__((aligned(64)));
 
 // For the log
@@ -144,7 +144,7 @@ static void WaitForGpu( void )
 // the sound as it is.
 static s32 GainPercent( void )
 {
-    static const s32 s_Percent = vita_config_Int( "MovieGain", 200 );
+    static const s32 s_Percent = vita_config_Int( "MovieGain", 140 );
     return MINMAX( 100, s_Percent, 800 );
 }
 
@@ -187,7 +187,7 @@ static int SoundThread( SceSize, void* )
             sceAudioOutSetVolume( Port, (SceAudioOutChannelFlag)(SCE_AUDIO_VOLUME_FLAG_L_CH | SCE_AUDIO_VOLUME_FLAG_R_CH), Both );
         }
         // The port plays from this memory until the next block has been taken
-        if( Percent == 100 || (N % movie_gain::PIECE) )
+        if( Percent == 100 || (N % vita_limiter::PIECE) )
             memcpy( s_Sound[Turn], Info.pData, N * C * 2 );
         else
             s_Gain.Apply( s_Sound[Turn], (const s16*)Info.pData, N, C );

@@ -5,7 +5,8 @@
 //  TO ADD A SETTING
 //    1. Write its apply function: void ApplyMySetting( s32 Value ).
 //    2. Add one row to s_Settings below. A row without choices is a check box:
-//       its value is 0 or 1.
+//       its value is 0 or 1. A row with a SliderMax is a slider from 0 to that,
+//       with its value in percent behind the label.
 //  The rest follows from the row: the line in the menu, the default, saving to
 //  ux0:data/area51/config.ini, reading it at the next start, the log line.
 //  Up to PORT_MAX_ROWS rows and PORT_MAX_CHOICES choices fit. The apply
@@ -20,12 +21,14 @@
 #include "UI/ui_manager.hpp"
 #include "UI/ui_control.hpp"
 #include "UI/ui_combo.hpp"
+#include "UI/ui_slider.hpp"
 #include "UI/ui_button.hpp"
 
 #include "dlg_PortSettings.hpp"
 #include "StringMgr/StringMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
 #include "vita_log.hpp"
+#include "vita_input.hpp"
 
 s32   vita_config_Int    ( const char* pKey, s32 Default );     // vita_engine.cpp
 xbool vita_config_SetInt ( const char* pKey, s32 Value );       // vita_engine.cpp
@@ -51,12 +54,15 @@ struct port_setting
     const char*     pKey;               // name in config.ini
     s32             Default;            // the value of one of the choices; check box: 0 or 1
     void          (*pApply)( s32 Value );
-    port_choice    Choices[ PORT_MAX_CHOICES ];   // none: a check box
+    port_choice    Choices[ PORT_MAX_CHOICES ];   // none: a check box or a slider
+    s32             SliderMax;          // 0: not a slider
 };
 
 static void ApplyFPSCap   ( s32 Value ) { vita_SetFPSCap( Value ); }
 static void ApplyAimHold  ( s32 Value ) { vita_SetHoldToAim( Value != 0 ); }
 static void ApplyControls ( s32 Value ) { vita_SetRemasteredControls( Value != 0 ); }
+static void ApplyDeadLeft ( s32 Value ) { vita_input_controller_deadzone( 0, Value ); }
+static void ApplyDeadRight( s32 Value ) { vita_input_controller_deadzone( 1, Value ); }
 
 static const port_setting s_Settings[] =
 {
@@ -64,6 +70,8 @@ static const port_setting s_Settings[] =
     { "Frames Per Second Cap",  "FPSCap",    60,      ApplyFPSCap,    { { "30",     30 }, { "60",   60 } } },
     { "Aim Down Sights",        "AimHold",   0,       ApplyAimHold,   { { "Toggle", 0  }, { "Hold", 1  } } },   // the sniper rifle always toggles
     { "Remastered Controls",    "RemasteredControls", 1, ApplyControls },                                      // off: the original buttons (GamePad.cpp)
+    { "Left Stick Deadzone",    "ControllerDeadzoneLeft",  5,  ApplyDeadLeft,  {}, 30 },                      // a controller's, not the Vita's own sticks (vita_input.cpp)
+    { "Right Stick Deadzone",   "ControllerDeadzoneRight", 5,  ApplyDeadRight, {}, 30 },
 };
 
 enum { PORT_ROWS = sizeof(s_Settings) / sizeof(s_Settings[0]) };
@@ -100,14 +108,21 @@ static void SetControl( s32 Index, s32 ID, const char* pString, const char* pCla
 
 //==============================================================================
 
+static xbool IsSlider( const port_setting& Setting )
+{
+    return Setting.SliderMax > 0;
+}
+
 static xbool IsCheckBox( const port_setting& Setting )
 {
-    return Setting.Choices[0].pLabel == NULL;
+    return (Setting.Choices[0].pLabel == NULL) && !IsSlider( Setting );
 }
 
 // Index of the choice with this value, -1 if there is none
 static s32 FindChoice( const port_setting& Setting, s32 Value )
 {
+    if( IsSlider( Setting ) )
+        return (Value >= 0 && Value <= Setting.SliderMax) ? Value : -1;
     if( IsCheckBox( Setting ) )
         return (Value == 0 || Value == 1) ? Value : -1;
     for( s32 i = 0; (i < PORT_MAX_CHOICES) && Setting.Choices[i].pLabel; i++ )
@@ -142,6 +157,8 @@ void dlg_port_settings_register( ui_manager* pManager )
         SetControl( i*2+0, IDC_PORT_ROW_TEXT  + i, "IDS_NULL", "text",   40, 40 + i*35, 220, 40, 0, 0 );
         if( IsCheckBox( s_Settings[i] ) )       // x as in the Controls dialog
             SetControl( i*2+1, IDC_PORT_ROW + i, "IDS_NULL", "check", 343, 52 + i*35, 120, 40, i, 1 );
+        else if( IsSlider( s_Settings[i] ) )
+            SetControl( i*2+1, IDC_PORT_ROW + i, "IDS_NULL", "slider", 290, 50 + i*35, 120, 40, i, 1 );
         else
             SetControl( i*2+1, IDC_PORT_ROW + i, "IDS_NULL", "combo", 280, 49 + i*35, 140, 40, i, 1 );
     }
@@ -198,7 +215,12 @@ xbool dlg_port_settings::Create( s32                       UserID,
         m_pRowText[i]->SetLabel( xwstring( Setting.pLabel ) );
         m_pRowText[i]->SetLabelFlags( ui_font::h_left|ui_font::v_center );
 
-        if( !IsCheckBox( Setting ) )
+        if( IsSlider( Setting ) )
+        {
+            ((ui_slider*)m_pRowControl[i])->SetRange( 0, Setting.SliderMax );
+            ((ui_slider*)m_pRowControl[i])->SetStep( 1 );
+        }
+        else if( !IsCheckBox( Setting ) )
         {
             ui_combo* pCombo = (ui_combo*)m_pRowControl[i];
             pCombo->SetNavFlags( ui_combo::CB_CHANGE_ON_NAV | ui_combo::CB_CHANGE_ON_SELECT );
@@ -237,6 +259,8 @@ s32 dlg_port_settings::GetRow( s32 Row )
 {
     if( IsCheckBox( s_Settings[Row] ) )
         return ((ui_check*)m_pRowControl[Row])->IsChecked() ? 1 : 0;
+    if( IsSlider( s_Settings[Row] ) )
+        return ((ui_slider*)m_pRowControl[Row])->GetValue();
     return ((ui_combo*)m_pRowControl[Row])->GetSelectedItemData();
 }
 
@@ -246,6 +270,8 @@ void dlg_port_settings::SetRow( s32 Row, s32 Value )
 {
     if( IsCheckBox( s_Settings[Row] ) )
         ((ui_check*)m_pRowControl[Row])->SetChecked( Value != 0 );
+    else if( IsSlider( s_Settings[Row] ) )
+        ((ui_slider*)m_pRowControl[Row])->SetValue( Value );
     else
         ((ui_combo*)m_pRowControl[Row])->SetSelection( FindChoice( s_Settings[Row], Value ) );
 }
@@ -323,6 +349,8 @@ void dlg_port_settings::OnUpdate( ui_win* pWin, f32 DeltaTime )
     s32 HighLight = -1;
     for( s32 i = 0; i < PORT_ROWS; i++ )
     {
+        if( IsSlider( s_Settings[i] ) )
+            m_pRowText[i]->SetLabel( xwstring( xfs( "%s %d%%", s_Settings[i].pLabel, (int)GetRow( i ) ) ) );
         if( m_pRowControl[i]->GetFlags( WF_HIGHLIGHT ) )
         {
             HighLight = i;

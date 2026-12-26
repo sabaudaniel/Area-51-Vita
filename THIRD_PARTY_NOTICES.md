@@ -59,14 +59,8 @@ The release download contains a shader cache (`shadercache/pack.bin`). It holds 
 the shaders in `Apps/GameApp/media/` and those the port generates from them, built on the developer's
 console. It contains no shader compiler and no textures, models or other game data.
 
-## 7. Artwork and trademarks
+## 7. Button icons
 
-The LiveArea images in `vita/sce_sys/` and the banner in `assets/` are custom compositions made for this
-port. They include logos, characters and imagery that belong to their respective owners, and are **not**
-covered by the MIT license.
-
-*Area 51*, Midway, PlayStation, PS Vita, Xbox and all other names and logos are trademarks of their
-respective owners and are used only to identify the game and the hardware.
-
-**Rights holders:** for any concern about material in this repository, please open an issue. It will be
-dealt with promptly.
+The button icons in the VPK are original work of this port, drawn by `vita/icons/make_icons.py`. "PlayStation"
+and the PlayStation shapes are trademarks of Sony Interactive Entertainment Inc., which is not affiliated with
+this project; they are used only to name the buttons.

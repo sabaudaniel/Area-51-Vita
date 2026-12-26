@@ -1,34 +1,23 @@
 #!/usr/bin/env python3
-"""Used by setup.cmd: tells the Xbox and the PS2 disc image apart and runs prepare_data.py."""
+"""Used by setup.cmd: checks that the file is an Xbox disc image and runs prepare_data.py."""
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from xiso_extract import find_partition  # noqa: E402
 
-def kind(path):
+def is_xbox(path):
+    if not os.path.isfile(path):
+        return False
     with open(path, 'rb') as f:
-        f.seek(16 * 2048)
-        if f.read(6)[1:] == b'CD001':
-            f.seek(16 * 2048 + 8)
-            if f.read(11) == b'PLAYSTATION':
-                return 'ps2'
         try:
             find_partition(f)
-            return 'xbox'
+            return True
         except (SystemExit, Exception):
-            return None
+            return False
 
-found = {}
-for p in sys.argv[1:]:
-    if p:
-        k = kind(p) if os.path.isfile(p) else None
-        if not k:
-            sys.exit('not an Xbox or PS2 disc image: ' + p)
-        found[k] = p
-if 'xbox' not in found:
-    sys.exit('The Xbox (USA) disc image is needed.')
-cmd = [sys.executable, '-I', os.path.join(HERE, 'prepare_data.py'), found['xbox']]
-if 'ps2' in found:
-    cmd += ['--ps2', found['ps2']]
-sys.exit(subprocess.run(cmd).returncode)
+if len(sys.argv) != 2:
+    sys.exit('Drag one file onto setup.cmd: your Xbox (USA) disc image.')
+if not is_xbox(sys.argv[1]):
+    sys.exit('not an Xbox disc image: ' + sys.argv[1])
+sys.exit(subprocess.run([sys.executable, '-I', os.path.join(HERE, 'prepare_data.py'), sys.argv[1]]).returncode)

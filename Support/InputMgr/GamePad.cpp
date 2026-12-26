@@ -202,6 +202,38 @@ void vita_SetRemasteredControls( xbool bOn )        // dlg_PortSettings.cpp
         g_IngamePad[i].VitaApplyBindings();
 }
 
+// The controller layout (decided 2026-12-25): the remastered controls for a
+// controller with real L2, R2, L3 and R3 buttons, on a PS TV or paired with a
+// Vita. Part of Remastered Controls: the game changes to it by itself when the
+// controller is used, and back when the Vita's own controls are. The bindings stay as they are: input_pad::OnUpdate
+// asks here which button stands in for the bound one, so everything on a button
+// moves together (a mutant's attacks too), and the menus are not affected. The
+// original layout needs no change, it was made for such a controller. The
+// prompts follow: ui_manager.cpp, s_ControllerButtons.
+//
+// With plugins that add the controller to the Vita's own port (ds4vita), the
+// Vita's L and R are the same as L1 and R1, so they follow this layout too.
+xbool vita_ControllerInUse( void );                 // vita_engine_input.cpp
+
+xbool vita_ControllerLayout( void )
+{
+    return s_bRemastered && vita_ControllerInUse();
+}
+
+input_gadget vita_ControllerButton( input_gadget Bound )
+{
+    switch( Bound )
+    {
+        case INPUT_PS2_BTN_L1:      return INPUT_PS2_BTN_L2;        // aim down sights
+        case INPUT_PS2_BTN_R1:      return INPUT_PS2_BTN_R2;        // fire
+        case INPUT_PS2_BTN_R2:      return INPUT_PS2_BTN_L1;        // grenade
+        case INPUT_PS2_BTN_R_STICK: return INPUT_PS2_BTN_R1;        // melee
+        case INPUT_PS2_BTN_L_STICK: return INPUT_PS2_BTN_R_STICK;   // crouch
+        case INPUT_PS2_BTN_L2:      return INPUT_PS2_BTN_L_STICK;   // flashlight
+        default:                    return Bound;
+    }
+}
+
 static const vita_rebind s_VitaRebinds[] =
 {
     { ingame_pad::ACTION_JUMP,           INPUT_PS2_BTN_L1,     INPUT_PS2_BTN_CROSS  },  // jump on Cross

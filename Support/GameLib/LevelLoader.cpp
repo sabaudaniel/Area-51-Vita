@@ -872,11 +872,11 @@ void level_loader::MountDefaultFilesystems( void )
     g_IOFSMgr.MountFileSystem( "BOOT",            1 ); 
     g_IOFSMgr.MountFileSystem( "PRELOAD",         1 ); 
 #if defined(TARGET_VITA)
-    // TARGET_VITA: the PS2 button prompts and UI icons, converted from the
-    // user's PS2 disc by tools/ps2_icons_to_vita.py (the Xbox data set has none).
+    // TARGET_VITA: the button prompts and the save icon (the Xbox data set has
+    // none): the port's own, from the VPK (vita/icons).
     // Mounted after PRELOAD so it is searched first.
     if( !g_IOFSMgr.MountFileSystem( "VITA", 1 ) )
-        x_DebugMsg( "VITA.DFS not found: PS2 button icons will be missing (run tools/ps2_icons_to_vita.py)\n" );
+        x_DebugMsg( "VITA.DFS not found: the button icons will be missing\n" );
 #endif
     g_IOFSMgr.MountFileSystem( "AUDIO\\MUSIC",   10 ); 
     g_IOFSMgr.MountFileSystem( "AUDIO\\VOICE",   11 ); 

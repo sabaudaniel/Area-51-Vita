@@ -1149,13 +1149,18 @@ void ui_font::RenderHelpText( const irect&  Rect,
 #if defined(TARGET_PS2) || defined(TARGET_VITA)   // TARGET_VITA: PS2 button sprite widths (fifth chain)
                 if( buttonCode == PS2_BUTTON_START )
                 {
+#if defined(TARGET_VITA)
+                    const f32 StartWidth = BUTTON_SPRITE_WIDTH;     // TARGET_VITA: the port's own icon is square, the PS2's was 32x16
+#else
+                    const f32 StartWidth = BUTTON_SPRITE_WIDTH*2;
+#endif
                     draw_SpriteImmediate( vector2((f32)sx+1, (f32)sy+1),
-                                          vector2(BUTTON_SPRITE_WIDTH*2, BUTTON_SPRITE_WIDTH),
+                                          vector2(StartWidth, BUTTON_SPRITE_WIDTH),
                                           vector2(0.0f,0.0f),
                                           vector2(1.0f,1.0f),
                                           xcolor(0,0,0,255) );
                     draw_SpriteImmediate( vector2((f32)sx, (f32)sy),
-                                          vector2(BUTTON_SPRITE_WIDTH * 2, BUTTON_SPRITE_WIDTH),
+                                          vector2(StartWidth, BUTTON_SPRITE_WIDTH),
                                           vector2(0.0f,0.0f),
                                           vector2(1.0f,1.0f),
                                           xcolor(255,255,255) );

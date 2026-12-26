@@ -120,7 +120,15 @@ PRELOAD_PS2_FILE("UI_FlagsIcon.xbmp"),
 PRELOAD_PS2_FILE("UI_VotesIcon.xbmp"),
 PRELOAD_PS2_FILE("UI_FlagsIcon.xbmp"), // DUMMY
 PRELOAD_PS2_FILE("UI_FlagsIcon.xbmp"),  // DUMMY
-PRELOAD_PS2_FILE("UI_FlagsIcon.xbmp")  // DUMMY
+PRELOAD_PS2_FILE("UI_FlagsIcon.xbmp"),  // DUMMY
+#if defined(TARGET_VITA)
+"UI_VITA_L.xbmp",
+"UI_VITA_R.xbmp",
+"UI_VITA_TOUCH_TL.xbmp",
+"UI_VITA_TOUCH_TR.xbmp",
+"UI_VITA_TOUCH_BL.xbmp",
+"UI_VITA_TOUCH_BR.xbmp",
+#endif
 };
 #endif
 
@@ -242,6 +250,38 @@ static const button_code s_OriginalButtons[] = {
     {   "JUMP",         PS2_BUTTON_L1               },
     {   "SECONDARY",    PS2_BUTTON_R2               },
 };
+// The controller layout's (GamePad.cpp vita_ControllerButton)
+xbool vita_ControllerLayout( void );
+static const button_code s_ControllerButtons[] = {
+    {   "SECONDARY",    PS2_BUTTON_L2               },
+    {   "FIRE",         PS2_BUTTON_R2               },
+    {   "GRENADE",      PS2_BUTTON_L1               },
+    {   "MELEE",        PS2_BUTTON_R1               },
+    {   "CROUCH",       PS2_BUTTON_STICK_RIGHT      },
+    {   "FLASHLIGHT",   PS2_BUTTON_STICK_LEFT       },
+    {   "PARASITE",     PS2_BUTTON_R2               },
+    {   "CONTAGION",    PS2_BUTTON_L1               },
+};
+
+// While the Vita's own controls are in use, the prompts show the Vita's own L and R and the corner of
+// the touch screen that stands in for L2, R2, L3 or R3 (vita_engine_input.cpp).
+xbool vita_ControllerInUse( void );
+static const struct { s32 PS2, Vita; } s_VitaIcons[] = {
+    {   PS2_BUTTON_L1,              VITA_BUTTON_L   },
+    {   PS2_BUTTON_R1,              VITA_BUTTON_R   },
+    {   PS2_BUTTON_L2,              VITA_TOUCH_TL   },
+    {   PS2_BUTTON_R2,              VITA_TOUCH_TR   },
+    {   PS2_BUTTON_STICK_LEFT,      VITA_TOUCH_BL   },
+    {   PS2_BUTTON_STICK_RIGHT,     VITA_TOUCH_BR   },
+};
+static s32 vita_ButtonIcon( s32 ButtonCode )
+{
+    if( !vita_ControllerInUse() )
+        for( s32 i = 0; i < (s32)(sizeof(s_VitaIcons) / sizeof(s_VitaIcons[0])); i++ )
+            if( s_VitaIcons[i].PS2 == ButtonCode )
+                return s_VitaIcons[i].Vita;
+    return ButtonCode;
+}
 #endif
 #else
 static const button_code m_ButtonCodeTable[NUM_BUTTON_CODES] = {
@@ -3493,7 +3533,12 @@ s32 ui_manager::LookUpButtonCode( const xwchar* pString, s32 iStart ) const
             if( !vita_RemasteredControls() )
                 for( s32 k = 0; k < (s32)(sizeof(s_OriginalButtons) / sizeof(s_OriginalButtons[0])); k++ )
                     if( x_wstrcmp( codeString, s_OriginalButtons[k].CodeString ) == 0 )
-                        return s_OriginalButtons[k].ButtonCode;
+                        return vita_ButtonIcon( s_OriginalButtons[k].ButtonCode );
+            if( vita_ControllerLayout() )
+                for( s32 k = 0; k < (s32)(sizeof(s_ControllerButtons) / sizeof(s_ControllerButtons[0])); k++ )
+                    if( x_wstrcmp( codeString, s_ControllerButtons[k].CodeString ) == 0 )
+                        return s_ControllerButtons[k].ButtonCode;
+            return vita_ButtonIcon( m_ButtonCodeTable[i].ButtonCode );
 #endif
             // found a match
             return (m_ButtonCodeTable[i].ButtonCode);

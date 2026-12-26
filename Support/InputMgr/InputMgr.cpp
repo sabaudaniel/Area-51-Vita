@@ -180,6 +180,12 @@ void input_pad::DisableContext( u32 Context )
 
 //==============================================================================
 
+#if defined(TARGET_VITA)
+xbool        vita_ControllerLayout( void );                                         // GamePad.cpp
+input_gadget vita_ControllerButton( input_gadget Bound );                           // GamePad.cpp
+xbool        vita_IsLayoutPressed ( input_gadget Bound, input_gadget Button, s32 ControllerID ); // vita_engine_input.cpp
+#endif
+
 void input_pad::OnUpdate( s32 iPlatform, f32 DeltaTime )
 {
     (void)DeltaTime;
@@ -213,6 +219,10 @@ void input_pad::OnUpdate( s32 iPlatform, f32 DeltaTime )
                 //
 
                 f32 IsPress = (f32)input_IsPressed( Map.GadgetID, ControllerID );
+#if defined(TARGET_VITA)   // an external controller has its own layout
+                if( vita_ControllerLayout() )
+                    IsPress = (f32)vita_IsLayoutPressed( Map.GadgetID, vita_ControllerButton( Map.GadgetID ), ControllerID );
+#endif
 
 #if CONFIG_IS_DEMO && !defined( X_EDITOR )
                 if( IsPress )

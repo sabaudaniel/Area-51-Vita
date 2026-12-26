@@ -70,7 +70,6 @@ right corner, use and reload on Cross, grenade on Square.
 - A PS Vita that runs homebrew, and about 2.5 GB free on `ux0:`. Developed and tested on a PCH-1103 with
   firmware 3.65.
 - **Your own Xbox (USA) disc image of Area 51.** Other regions are untested.
-- *Optional:* your own PS2 (USA) disc image, for the PlayStation button icons. Without it they are blank.
 - A PC with [Python 3.8 or newer](https://www.python.org/downloads/), and [FFmpeg](https://ffmpeg.org/download.html)
   for the cutscenes.
 
@@ -86,8 +85,7 @@ right corner, use and reload on Cross, grenade on Square.
 2. Download `Area51-Vita.vpk` and `Area51-Vita-Data.zip` from the **Releases** tab. Install the VPK with
    VitaShell and extract the zip on your PC.
 3. For the cutscenes, put `ffmpeg.exe` in the extracted `setup` folder, or have FFmpeg on your PATH.
-4. Drag your Xbox disc image onto `setup\setup.cmd`. If you have the PS2 image, select both and drag them
-   together. This prepares the game files, the button icons and the cutscenes.
+4. Drag your Xbox disc image onto `setup\setup.cmd`. This prepares the game files and the cutscenes.
 5. Copy the `data` folder to `ux0:` and merge it with yours, so that you have:
 
 ```text
@@ -107,7 +105,7 @@ Run the script yourself from the extracted folder. `--lang` is the cutscene lang
 2 German, 3 Italian, 4 Spanish.
 
 ```bash
-python3 setup/prepare_data.py "Area 51 (USA).iso" --ps2 "Area 51 PS2 (USA).iso" --lang 0
+python3 setup/prepare_data.py "Area 51 (USA).iso" --lang 0
 ```
 
 </details>
@@ -121,7 +119,6 @@ python3 setup/prepare_data.py "Area 51 (USA).iso" --ps2 "Area 51 PS2 (USA).iso" 
 |---|---|---|---|
 | Xbox (USA), XISO, used for this port | 4168024064 | `ec25ecbd` | `cabb73416ed65af91deaf16eb45f1e51414ab074` |
 | Xbox (USA), full Redump image, not tested | 7825162240 | `477ab1b8` | `af613c7516b037afce2f0b98cd4ba4837e6c1df8` |
-| PS2 (USA), SLUS-20595 | 3504472064 | `b3a91f6f` | `7eab4ce035d517d785dd3ae26fe465b827436ce4` |
 
 The hash of an Xbox XISO depends on the tool that made it, so a good image can differ. In that case, compare
 the extracted files:
@@ -164,7 +161,7 @@ Optional lines in `ux0:data/area51/config.ini`, read when the game starts:
 | `PointLightPixel` | `1` | `0` uses simpler lighting for shots and explosions, which is faster |
 | `SpriteLowRes` | `1` | `0` always draws heavy smoke and fire at full resolution |
 | `DetailFade` | `900` | Distance over which surface detail fades out |
-| `MovieGain` | `200` | Cutscene volume in percent, `100` is the original |
+| `MovieGain` | `140` | Cutscene volume in percent, `100` is the original |
 
 Saves are in `ux0:data/area51/save/`.
 
@@ -223,3 +220,9 @@ To build the port yourself, see [Building from source](docs/BUILDING.md).
 
 This is an unofficial, non-commercial fan project. It is not affiliated with or endorsed by Midway, its
 successors, Sony or Microsoft. *Area 51* and all trademarks belong to their respective owners. Please do not ask for or share game files here.
+
+<p align="center">If you enjoy my work, a coffee helps cover development costs.</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/evokeh"><img src="assets/support_me_on_kofi_dark.png" alt="Support me on Ko-fi" width="240"></a>
+</p>

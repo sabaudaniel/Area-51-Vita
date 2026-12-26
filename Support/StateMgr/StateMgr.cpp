@@ -12588,4 +12588,9 @@ void KillFrontEndMusic( void )
 void InitFrontEndMusic( void )
 {
     s_VoiceID = g_AudioMgr.Play( "MUSIC_MenuBackground" );
+#ifdef TARGET_VITA
+    // The game's data plays this one at 25%, and it is nearly all bass: hardly
+    // audible on the Vita's speakers. This makes it 100% (its peak is -3 dB).
+    g_AudioMgr.SetVolume( s_VoiceID, 4.0f );
+#endif
 }

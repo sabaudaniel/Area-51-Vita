@@ -3,7 +3,6 @@ setlocal
 title Area 51 for PS Vita - setup
 if "%~1"=="" (
   echo Drag your own Area 51 Xbox ^(USA^) disc image onto this file.
-  echo You can drop the PS2 ^(USA^) image together with it: select both, the Xbox one is found by itself.
   pause
   exit /b 1
 )
@@ -16,6 +15,6 @@ if not defined PY (
   pause
   exit /b 1
 )
-%PY% -I "%~dp0setup.py" "%~1" "%~2"
+%PY% -I "%~dp0setup.py" %*
 echo.
 pause

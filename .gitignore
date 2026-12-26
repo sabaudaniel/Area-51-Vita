@@ -19,6 +19,10 @@ __pycache__/
 data/
 MOVIES_original/
 
+# The port's own button icons (vita/icons/make_icons.py), not game data
+!vita/icons/VITA.DFS
+!vita/icons/VITA.000
+
 # Editors and local settings
 .vscode/
 .idea/

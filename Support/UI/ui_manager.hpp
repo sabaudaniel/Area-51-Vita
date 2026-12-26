@@ -22,7 +22,7 @@
 //  Controller button mapping
 //==============================================================================
 
-#if (defined( TARGET_PC) || defined( TARGET_PS2)) || defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (from the PS2 disc), no Xbox Live notifications
+#if (defined( TARGET_PC) || defined( TARGET_PS2)) || defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (vita/icons), no Xbox Live notifications
 #define INPUT_BUTTON_UP         INPUT_PS2_BTN_L_UP      
 #define INPUT_BUTTON_DOWN       INPUT_PS2_BTN_L_DOWN
 #define INPUT_BUTTON_LEFT       INPUT_PS2_BTN_L_LEFT
@@ -62,7 +62,7 @@
 #define INPUT_MAX_CONTROLLER_COUNT 2
 #endif
 
-#if defined(TARGET_XBOX) && !defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (from the PS2 disc), no Xbox Live notifications
+#if defined(TARGET_XBOX) && !defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (vita/icons), no Xbox Live notifications
 #define INPUT_BUTTON_UP         INPUT_XBOX_BTN_UP      
 #define INPUT_BUTTON_DOWN       INPUT_XBOX_BTN_DOWN
 #define INPUT_BUTTON_LEFT       INPUT_XBOX_BTN_LEFT
@@ -101,7 +101,7 @@ extern xbool bInProcessInput;
 //==============================================================================
 #define BUTTON_SPRITE_WIDTH     18
 
-#if defined(TARGET_XBOX) && !defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (from the PS2 disc), no Xbox Live notifications
+#if defined(TARGET_XBOX) && !defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (vita/icons), no Xbox Live notifications
 enum
 {
     XBOX_BUTTON_A, 
@@ -160,6 +160,14 @@ enum
     NEW_CREDIT_PAGE,
     CREDIT_TITLE_LINE,
     CREDIT_END,
+#if defined(TARGET_VITA)   // TARGET_VITA: the Vita's own buttons (ui_manager.cpp, vita_ButtonIcon)
+    VITA_BUTTON_L,
+    VITA_BUTTON_R,
+    VITA_TOUCH_TL,
+    VITA_TOUCH_TR,
+    VITA_TOUCH_BL,
+    VITA_TOUCH_BR,
+#endif
     NUM_BUTTON_TEXTURES,
 };
 #endif
@@ -571,7 +579,7 @@ public:
     // ping color coding
     s32             PingToColor             ( f32 ping, xcolor& responsecolor );
 
-#if defined(TARGET_XBOX) && !defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (from the PS2 disc), no Xbox Live notifications
+#if defined(TARGET_XBOX) && !defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (vita/icons), no Xbox Live notifications
 
 protected:
     void            RenderXBOXNotifications ( user* pUser );    
@@ -666,7 +674,7 @@ protected:
     xarray<ui_dialog*>      m_KillDialogStack;
 #endif
 
-#if defined(TARGET_XBOX) && !defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (from the PS2 disc), no Xbox Live notifications
+#if defined(TARGET_XBOX) && !defined(TARGET_VITA)   // TARGET_VITA: PS2 pad mapping, PS2 button icons (vita/icons), no Xbox Live notifications
     enum xbox_notification_state
     {
         XNS_NOT_IN_USE,

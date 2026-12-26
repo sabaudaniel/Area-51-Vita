@@ -17,6 +17,8 @@
 static vita_pad s_Pad;
 static u32      s_Buttons;              // PS2 bit order, this frame
 static u32      s_PrevButtons;          // PS2 bit order, previous frame
+static u32      s_RealButtons;          // s_Buttons without the touch areas
+static u32      s_TouchButtons;         // s_Buttons, the touch areas only
 static xbool    s_Initialized = FALSE;
 
 //------------------------------------------------------------------------------
@@ -53,7 +55,7 @@ void input_Init( void )
 {
     vita_input_init();
     x_memset( &s_Pad, 0, sizeof(s_Pad) );
-    s_Buttons = s_PrevButtons = 0;
+    s_Buttons = s_PrevButtons = s_RealButtons = s_TouchButtons = 0;
     s_Initialized = TRUE;
 }
 
@@ -70,11 +72,32 @@ xbool input_UpdateState( void )
     vita_input_poll( s_Pad );
 
     s_PrevButtons = s_Buttons;
-    s_Buttons     = 0;
+    s_RealButtons = s_TouchButtons = 0;
     for( u32 i = 0; i < sizeof(s_Map) / sizeof(s_Map[0]); i++ )
-        if( s_Pad.held & s_Map[i].Vita )
-            s_Buttons |= 1u << (s_Map[i].PS2 - INPUT_PS2_BTN_L2);
+    {
+        const u32 Bit = 1u << (s_Map[i].PS2 - INPUT_PS2_BTN_L2);
+        if( s_Pad.buttons & s_Map[i].Vita )  s_RealButtons  |= Bit;
+        if( s_Pad.touch   & s_Map[i].Vita )  s_TouchButtons |= Bit;
+    }
+    s_Buttons = s_RealButtons | s_TouchButtons;
     return TRUE;
+}
+
+//------------------------------------------------------------------------------
+// The controller layout (GamePad.cpp) moves the shoulder and stick buttons of an
+// external controller, but not the touch areas: those keep the Vita's layout.
+
+xbool vita_ControllerInUse( void )
+{
+    return s_Pad.controller;
+}
+
+xbool vita_IsLayoutPressed( input_gadget Bound, input_gadget Button, s32 ControllerID )
+{
+    if( ControllerID > 0 || !IsPadButton( Bound ) || !IsPadButton( Button ) )
+        return FALSE;
+    return ((s_RealButtons  >> (Button - INPUT_PS2_BTN_L2)) & 1) |
+           ((s_TouchButtons >> (Bound  - INPUT_PS2_BTN_L2)) & 1);
 }
 
 //------------------------------------------------------------------------------

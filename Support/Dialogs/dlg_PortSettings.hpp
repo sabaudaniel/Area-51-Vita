@@ -40,7 +40,7 @@ protected:
     void                SetRow              ( s32 Row, s32 Value );
 
     ui_text*            m_pRowText   [ PORT_MAX_ROWS ];
-    ui_control*         m_pRowControl[ PORT_MAX_ROWS ];    // ui_check or ui_combo, see the table
+    ui_control*         m_pRowControl[ PORT_MAX_ROWS ];    // ui_check, ui_combo or ui_slider, see the table
 };
 
 #endif // DLG_PORTSETTINGS_HPP

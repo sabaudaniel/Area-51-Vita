@@ -231,6 +231,10 @@ xbool dlg_press_start::Create( s32                        UserID,
     m_State = DIALOG_STATE_ACTIVE;
 
     s_PressStartVoiceID = g_AudioMgr.Play( "MUSIC_StartScreen" );
+#ifdef TARGET_VITA
+    // As loud as the menu's music (InitFrontEndMusic): this one is recorded 4 dB louder
+    g_AudioMgr.SetVolume( s_PressStartVoiceID, 2.5f );
+#endif
 
 	// Return success code
     return Success;

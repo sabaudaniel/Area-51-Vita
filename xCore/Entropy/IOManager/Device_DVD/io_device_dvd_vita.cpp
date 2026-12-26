@@ -128,6 +128,16 @@ io_device::device_data* io_device_dvd::GetDeviceData( void )
 }
 
 //==============================================================================
+//  The button icons come with the VPK; everything else is on the card.
+
+static const char* IconArchive( const char* pFilename )
+{
+    if( x_stricmp( pFilename, "VITA.DFS" ) == 0 )   return "app0:VITA.DFS";
+    if( x_stricmp( pFilename, "VITA.000" ) == 0 )   return "app0:VITA.000";
+    return NULL;
+}
+
+//==============================================================================
 //  The card's FAT filesystem ignores case, so the engine's upper-case archive
 //  names match whatever case the files were copied with.
 
@@ -137,7 +147,8 @@ xbool io_device_dvd::PhysicalOpen( const char* pFilename, io_device_file* pFile,
     char CleanFile[IO_DEVICE_FILENAME_LIMIT];
     CleanFilename( CleanFile, pFilename );
 
-    SceUID fd = sceIoOpen( CleanFile, SCE_O_RDONLY, 0 );
+    const char* pIcons = IconArchive( pFilename );
+    SceUID fd = sceIoOpen( pIcons ? pIcons : CleanFile, SCE_O_RDONLY, 0 );
     if( fd < 0 )
         return FALSE;
 

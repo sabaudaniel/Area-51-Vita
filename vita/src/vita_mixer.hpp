@@ -33,4 +33,5 @@ void     vita_mixer_pause ( int voice, bool paused );
 void     vita_mixer_stop  ( int voice );
 bool     vita_mixer_finished( int voice, unsigned play );   // played to its end (a looped one never does), or stopped
 unsigned vita_mixer_played  ( int voice, unsigned play );   // samples so far, loops included
+void     vita_mixer_speakers( bool on );            // the sound comes out of the Vita's own speakers: make it louder
 void     vita_mixer_log   ( void );     // main thread, with the frame timing

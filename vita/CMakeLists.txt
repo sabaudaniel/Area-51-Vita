@@ -200,4 +200,7 @@ vita_create_vpk(area51_game.vpk AREA51GAM eboot_game.bin
   VERSION ${VITA_VERSION}
   NAME "Area51"
   ${VITA_SCE_SYS_FILES}
+  # The button icons, made by icons/make_icons.py; opened by io_device_dvd_vita.cpp
+  FILE "${CMAKE_CURRENT_SOURCE_DIR}/icons/VITA.DFS" "VITA.DFS"
+  FILE "${CMAKE_CURRENT_SOURCE_DIR}/icons/VITA.000" "VITA.000"
 )
