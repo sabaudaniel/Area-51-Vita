@@ -191,22 +191,6 @@ Playtesters are very welcome. If something goes wrong, please open an [issue](..
 - `ux0:data/area51/log.txt`, copied **before** you start the game again
 - after a crash, the newest `psp2core` file from `ux0:data/`
 
-## Changelog
-
-### v1.1
-
-- **No PS2 disc needed anymore.** Setup only uses your own Xbox disc image.
-- **New controller icons**, drawn from scratch for this port and included in the VPK.
-- **Proper touch screen prompts on the Vita:** touch actions show a small Vita screen with a dot in the corner to touch.
-- Controller support, on a Vita and on a PS TV. The layout and the on-screen hints switch by themselves.
-- Louder sound on the Vita's own speakers, cutscene voices without distortion, and louder menu music.
-- The Vita's sticks react sooner, and each controller stick has a dead zone slider.
-- 72 more prepared shaders in the data download.
-
-### v1.0
-
-- First public release.
-
 ## Credits
 
 - **Midway Studios Austin**, formerly Inevitable Entertainment, for *Area 51* and the Entropy engine, and
