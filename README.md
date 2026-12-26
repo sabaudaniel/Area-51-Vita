@@ -65,7 +65,7 @@ The touch areas are the corners of the front screen. To use the scanner, hold fi
 two seconds.
 
 **Controllers** work on a PS TV, and on a Vita with a plugin such as ds4vita or ds3vita. The layout and the
-on-screen hints follow the device you used last.
+on-screen hints follow the input method you used last.
 
 **Port Settings**, in the main menu's settings and in the pause menu, has the frame rate cap, toggle or hold
 to aim, Remastered Controls, and a dead zone for each controller stick. Turn Remastered Controls off for the
