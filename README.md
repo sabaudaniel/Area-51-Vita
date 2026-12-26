@@ -198,6 +198,7 @@ Playtesters are very welcome. If something goes wrong, please open an [issue](..
 - **[ProjectDreamland](https://github.com/ProjectDreamland/area51)** and its contributors (Source2Spy,
   andrewmd5, GirianSeed, ugozapad), for publishing and restoring the source code. This port would not exist
   without them.
+- **Ariel** from the Vita Nuova Discord, for the LiveArea artwork.
 - The **[VitaSDK](https://vitasdk.org)** contributors, for the toolchain.
 - **GrapheneCt** for CapUnlocker and PSVshellPlus, **Electry** for PSVshell, **TheOfficialFloW** for
   VitaShell, **Team molecule** for HENkaku, taiHEN and Ensō, and **xyzz** for vita-parse-core.

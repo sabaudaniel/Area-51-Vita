@@ -15,11 +15,11 @@ set(VITA_VERSION  "01.00")
 
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
-# LiveArea assets (icon0, pic0, livearea/contents/bg0 + template.xml), kept in
+# LiveArea assets (icon0, pic0, livearea/contents/bg0, frame1 + template.xml), kept in
 # vita/sce_sys; missing files are skipped and the VPK gets the SDK's blank icon.
 set(VITA_SCE_SYS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys")
 set(VITA_SCE_SYS_FILES)
-foreach(f icon0.png pic0.png livearea/contents/bg0.png livearea/contents/startup.png
+foreach(f icon0.png pic0.png livearea/contents/bg0.png livearea/contents/frame1.png livearea/contents/startup.png
           livearea/contents/template.xml)
   if(EXISTS "${VITA_SCE_SYS_DIR}/${f}")
     list(APPEND VITA_SCE_SYS_FILES FILE "${VITA_SCE_SYS_DIR}/${f}" "sce_sys/${f}")
