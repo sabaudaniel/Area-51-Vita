@@ -26,7 +26,7 @@ hardware. It is not an emulator. **No game data is included:** you need your own
 - **The original Xbox effects:** per-pixel lighting, reflections, dynamic shadows, detail maps, fog, heat
   shimmer, glow, cloth and the mutant vision modes.
 - **Full stereo sound**, with music, speech and all cutscenes.
-- **Remastered controls** for the Vita, with a toggle for the original button layout.
+- **Remastered controls** for the Vita and for controllers, with a toggle for the original button layout.
 - **Built for the Vita's four cores:** separate render, effects and sound threads, enemy animation in NEON
   vector maths, and faster AI and collision checks.
 - **Bug fixes** for ragdolls, disappearing bodies, jumping on ramps, the scanner and more.
@@ -45,25 +45,29 @@ waits below involves the Greys, the Illuminati and a certain Moon landing.
 
 ## Controls
 
-| Vita | Action |
-|---|---|
-| Left stick / right stick | Move / look |
-| Cross | Jump |
-| Square | Use, reload |
-| R | Fire |
-| L | Aim down sights |
-| Touch, top left | Flashlight (L2) |
-| Touch, top right | Grenade (R2) |
-| Touch, bottom left | Crouch (L3) |
-| Touch, bottom right | Melee (R3) |
-| Start | Pause |
+| Action | Vita | Controller |
+|---|---|---|
+| Move / look | Left stick / right stick | Left stick / right stick |
+| Jump | Cross | Cross |
+| Use, reload | Square | Square |
+| Fire | R | R2 |
+| Aim down sights | L | L2 |
+| Grenade | Touch, top right | L1 |
+| Melee | Touch, bottom right | R1 |
+| Crouch | Touch, bottom left | R3 |
+| Flashlight | Touch, top left | L3 |
+| Pause | Start | Start |
 
-The touch areas are the corners of the front screen. To use the scanner, hold R on the target for two
-seconds.
+The touch areas are the corners of the front screen. To use the scanner, hold fire on the target for
+two seconds.
+
+**Controllers** work on a PS TV, and on a Vita with a plugin such as ds4vita or ds3vita. The layout and the
+on-screen hints follow the device you used last.
 
 **Port Settings**, in the main menu's settings and in the pause menu, has the frame rate cap, toggle or hold
-to aim, and Remastered Controls. Turn the last one off for the original layout: jump on L, aim on the top
-right corner, use and reload on Cross, grenade on Square.
+to aim, Remastered Controls, and a dead zone for each controller stick. Turn Remastered Controls off for the
+original layout. On the Vita that is jump on L, aim on the top right corner, use and reload on Cross, and
+grenade on Square.
 
 ## Requirements
 
@@ -161,6 +165,8 @@ Optional lines in `ux0:data/area51/config.ini`, read when the game starts:
 | `PointLightPixel` | `1` | `0` uses simpler lighting for shots and explosions, which is faster |
 | `SpriteLowRes` | `1` | `0` always draws heavy smoke and fire at full resolution |
 | `DetailFade` | `900` | Distance over which surface detail fades out |
+| `ControllerDeadzoneLeft`, `ControllerDeadzoneRight` | `5` | Controller stick dead zones in percent, also in Port Settings |
+| `GameGain` | `150` | Game volume on the Vita's own speakers in percent, `100` is the original |
 | `MovieGain` | `140` | Cutscene volume in percent, `100` is the original |
 
 Saves are in `ux0:data/area51/save/`.
@@ -171,6 +177,8 @@ Saves are in `ux0:data/area51/save/`.
 
 - Heavy fights can drop below 60 FPS.
 - Split Screen and Online are not available yet, but are planned for the future.
+- While a controller is connected through ds4vita, the Vita's own sticks may not respond. Turn the controller
+  off to use them again.
 - There are no subtitles. The original game has no text for its speech.
 
 ## Help test the port
@@ -184,6 +192,14 @@ Playtesters are very welcome. If something goes wrong, please open an [issue](..
 - after a crash, the newest `psp2core` file from `ux0:data/`
 
 ## Changelog
+
+### v1.1
+
+- Controller support, on a Vita and on a PS TV. The layout and the on-screen hints switch by themselves.
+- Louder sound on the Vita's own speakers, cutscene voices without distortion, and louder menu music.
+- The Vita's sticks react sooner, and each controller stick has a dead zone slider.
+- New button icons, included in the VPK. The PS2 disc image is no longer needed.
+- 72 more prepared shaders in the data download.
 
 ### v1.0
 
