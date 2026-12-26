@@ -16,7 +16,7 @@ Native PS Vita port of **Area 51** (Midway, 2005), based on the
 The original game code runs natively on the Vita, with a new platform layer and renderer written for its
 hardware. It is not an emulator. **No game data is included:** you need your own copy of the game.
 
-**[▶ Watch the v1.1 trailer on YouTube](https://www.youtube.com/watch?v=eVdc3Cdp0pQ)**
+**[▶ Watch the v1.1 update on YouTube](https://www.youtube.com/watch?v=eVdc3Cdp0pQ)**
 
 ## Features
 
