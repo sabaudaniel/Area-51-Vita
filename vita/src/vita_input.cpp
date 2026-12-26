@@ -53,9 +53,9 @@ void vita_input_init( void )
               s_back.min_x, s_back.max_x, s_back.min_y, s_back.max_y, rb, fb );
 }
 
-// Dead zones: 5% by default. A controller's left (moves) and right (aims) have
+// Dead zones: 8% on the Vita's own sticks, 5% on a controller. A controller's left (moves) and right (aims) have
 // their own, set in Port Settings (dlg_PortSettings.cpp).
-static const float DEAD_VITA = 0.05f;
+static const float DEAD_VITA = 0.08f;
 static float       s_dead_controller[2] = { 0.05f, 0.05f };
 
 void vita_input_controller_deadzone( int stick, int percent )
