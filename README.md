@@ -67,8 +67,7 @@ on-screen hints follow the device you used last.
 
 **Port Settings**, in the main menu's settings and in the pause menu, has the frame rate cap, toggle or hold
 to aim, Remastered Controls, and a dead zone for each controller stick. Turn Remastered Controls off for the
-original layout. On the Vita that is jump on L, aim on the top right corner, use and reload on Cross, and
-grenade on Square.
+original layout.
 
 ## Requirements
 
